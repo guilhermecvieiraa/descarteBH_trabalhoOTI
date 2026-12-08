@@ -23,7 +23,7 @@ Acesse http://127.0.0.1:4173 . Não abra index.html diretamente por duplo clique
 
 O navegador carrega GeoJSON, metadados e relatório por HTTP. Todos os filtros são aplicados à mesma coleção para sincronizar mapa, contagem e lista. Não há banco SQL necessário nesta entrega. Os dados representam uma versão de referência, não consulta em tempo real à PBH.
 
-Os arquivos de referência são `dados_brutos/20261103_ponto_verde.csv`, `dados_brutos/20261103_unidade_recebimento_pequenos_volumes.csv` e `dados_brutos/20261103_galpao_reciclagem.csv`. Esses CSVs são as entradas efetivas da plataforma. A origem declarada do arquivo fica separada do tipo identificado no registro. O importador aceita cabeçalhos URPV dentro de um conjunto declarado Ponto Verde e mantém essa origem; não reclassifica o conjunto inteiro. Duplicados exatos são integrados, preservando ambas as origens. O relatório de qualidade distingue coordenadas coincidentes de endereços compartilhados, preservando os registros para revisão.
+Os arquivos da versão inicial são `dados_brutos/20261103_ponto_verde.csv`, `dados_brutos/20261103_unidade_recebimento_pequenos_volumes.csv` e `dados_brutos/20261103_galpao_reciclagem.csv`. O manifesto `fontes.json` indica as entradas efetivas de cada versão. A origem declarada do arquivo fica separada do tipo identificado no registro. O importador preserva a origem declarada. A execução automática em modo estrito interrompe a publicação se o tipo do registro divergir da fonte esperada. Duplicados exatos são integrados, preservando ambas as origens. O relatório de qualidade distingue coordenadas coincidentes de endereços compartilhados, preservando os registros para revisão.
 
 ## Enviar alterações ao GitHub
 
@@ -47,11 +47,11 @@ A pasta `dist` contém o site publicado e deve ser versionada.
 
 ## Publicar no GitHub Pages
 
-O workflow `.github/workflows/pages.yml` publica somente a pasta `dist`, usando GitHub Actions. O pipeline Python não é executado durante a publicação: isso preserva a versão dos dados e metadados que foi revisada e enviada ao repositório.
+O workflow `.github/workflows/pages.yml` publica somente a pasta `dist`, usando GitHub Actions. Em pushes, o workflow valida a base já versionada; no agendamento diário ou no modo sincronizar, consulta os três conjuntos por CKAN, valida o lote, versiona a atualização e só então publica. Falhas mantêm a versão anterior do site.
 
 1. Após enviar os arquivos, abra o repositório no GitHub.
 2. Em **Settings → Pages → Build and deployment**, selecione **GitHub Actions** como Source.
-3. Em **Actions**, abra **Publicar no GitHub Pages** e execute **Run workflow** na branch `main`. Essa execução manual também permite publicar caso o primeiro push tenha ocorrido antes da ativação de Pages.
+3. Em **Actions**, abra **Validar, sincronizar e publicar Descarte BH** e execute **Run workflow** na branch `main`, escolhendo o modo `publicar`. Essa execução manual também permite publicar caso o primeiro push tenha ocorrido antes da ativação de Pages.
 4. Quando a execução terminar, o link estará no ambiente `github-pages` e na página de configuração de Pages. Normalmente o endereço de um repositório de projeto tem o formato `https://SEU_USUARIO.github.io/descarte-bh/`.
 
 Novos pushes na branch `main` que alterem `dist` ou o workflow iniciam a publicação. GitHub Pages precisa estar disponível para a visibilidade e o plano do repositório. O workflow usa o token automático do GitHub Actions: não adicione tokens pessoais aos arquivos.
@@ -62,6 +62,19 @@ Documentação oficial: https://docs.github.com/en/pages/getting-started-with-gi
 
 ## Atualizar a base
 
+Sincronização prevista diariamente às 08h17 (Brasília), sujeita à fila do GitHub Actions e à disponibilidade da PBH. O catálogo é consultado via CKAN; nenhuma atualização é prometida em tempo real. A conexão real foi verificada em 08/12/2026. Antes de publicar no GitHub, repita o diagnóstico no ambiente de execução:
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/atualizar_fontes.py --diagnostico
+python scripts/atualizar_fontes.py --wfs
+python scripts/validar_publicacao.py
+```
+
+O diagnóstico CKAN não grava dados. O diagnóstico WFS descobre camadas; com `--wfs --camada NOME_ANUNCIADO` verifica também o esquema e uma amostra. Camadas verificadas com amostra: `ide_bhgeo:PONTO_VERDE`, `ide_bhgeo:URPV` e `ide_bhgeo:GALPAO_RECICLAGEM`. WFS não é usado para substituir CSVs sem validação do mapeamento integral. Para sincronizar manualmente por CKAN, execute `python scripts/atualizar_fontes.py` ou escolha `sincronizar` no workflow. O token do workflow precisa poder gravar na branch main; não desative proteções da branch sem acordo do grupo. Se a gravação não for permitida, atualize por branch e PR.
+
+Caso seja necessário atualizar a partir de CSVs baixados manualmente:
+
 1. Baixe a versão CSV desejada em cada portal oficial e preserve o nome original em `dados_brutos`.
 2. Atualize `fontes.json` com nome do arquivo, conjunto, data de referência, URL específica do recurso e data real do download, quando conhecidas. Não use data de modificação da página como data do conteúdo.
 3. Instale as dependências, se necessário: `python -m pip install -r requirements.txt`.
@@ -69,7 +82,7 @@ Documentação oficial: https://docs.github.com/en/pages/getting-started-with-gi
 5. Confira `dist/dados/relatorio_qualidade.json` e uma amostra dos pontos.
 6. Envie ao GitHub as mudanças dos CSVs, manifesto, histórico e arquivos gerados em `dist/dados`. O workflow publicará a nova versão de `dist`.
 
-O pipeline preserva CSV bruto por SHA-256 em `dist/dados/brutos` e snapshots de metadados/relatório em `historico`. Não concatena automaticamente arquivos antigos: somente fontes explicitamente configuradas entram no mapa. Um lote sem pontos válidos não substitui a saída anterior. Campos de proveniência desconhecidos são nulos. Os hashes permitem verificar integridade, não autenticidade da publicação.
+O pipeline preserva CSV bruto por SHA-256 em `dist/dados/brutos` e snapshots de metadados/relatório em `historico`. Não concatena automaticamente arquivos antigos: somente fontes explicitamente configuradas entram no mapa. O processamento estrito rejeita fontes vazias, registros inválidos, mudanças de tipo ou descrições de material com restrições que exigem revisão. A sincronização também interrompe lotes com regressão de versão ou variação superior a 30% em qualquer fonte; mudanças legítimas devem ser revisadas e incorporadas manualmente. Campos de proveniência desconhecidos são nulos. Os hashes permitem verificar integridade, não autenticidade da publicação.
 
 Galpão Reciclagem entra na plataforma por uma fonte e um mapeamento explícitos em `fontes.json`. A associação/cooperativa é preservada nos dados e nos detalhes do ponto quando o CSV a informa; campos ausentes, como e-mail, regional e referência nessa versão do arquivo, permanecem não informados.
 

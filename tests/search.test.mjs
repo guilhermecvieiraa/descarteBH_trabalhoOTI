@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {normalize,filterPoints,distanceKm,nearestPoints} from '../dist/search.js';
-const geo=JSON.parse(readFileSync(new URL('../dist/dados/pontos.geojson',import.meta.url)));
+const geo=JSON.parse(readFileSync(new URL('./fixtures/pontos.geojson',import.meta.url)));
 const base={materials:[],mode:'any',location:'',region:'',kind:'',position:null,radius:5,sort:'name'};
 test('normalização de acentos e espaços',()=>assert.equal(normalize('  São   JOSÉ '),'sao jose'));
 test('todos os pontos reais carregam e possuem ids únicos',()=>{
@@ -133,4 +133,13 @@ test('busca complementar mantém filtro textual quando há posição', () => {
   const validos = nearestPoints(geo.features, {...base, position, radius: 0.001, region: regiao}, 5);
   assert.ok(validos.length > 0);
   assert.ok(validos.every(item => normalize(item.feature.properties.regional) === normalize(regiao)));
+});
+
+test('colchões e metais incluem URPVs por orientação oficial, não por inferência livre',()=>{
+  const result=filterPoints(geo.features,{...base,materials:['colchao']});
+  assert.equal(result.length,35);
+  assert.ok(result.every(r=>r.feature.properties.tipo==='urpv' &&
+    r.feature.properties.evidencias_materiais.colchao.acao==='suplementado'));
+  assert.equal(filterPoints(geo.features,{...base,materials:['metal']}).length,94);
+  assert.equal(filterPoints(geo.features,{...base,materials:['carcacas_eletrodomesticos']}).length,0);
 });

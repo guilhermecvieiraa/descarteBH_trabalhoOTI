@@ -1,0 +1,14 @@
+{
+  "ultima_verificacao_utc": "2026-12-08T21:57:51+00:00",
+  "resultado": "atualizado",
+  "fontes": {
+    "ponto_verde": "2026-11-03",
+    "urpv": "2026-11-03",
+    "galpao": "2026-11-03"
+  },
+  "hashes": {
+    "ponto_verde": "8536a4d1b5fd9e9043ee1524063ad4556e557a6b17631b075c600150e1c1b9ae",
+    "urpv": "a0c2683b13c63eb7e1ff37c8c24926804bf1502426391ae0402e96dbd83fa576",
+    "galpao": "92abb874c1ef3e2f6262d8165e98e97cb5badd7e13b5f5796ecb00f6b1dcf314"
+  }
+}

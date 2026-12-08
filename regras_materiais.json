@@ -1,0 +1,12 @@
+{
+  "url": "https://prefeitura.pbh.gov.br/slu/informacoes/servicos/urpvs-enderecos",
+  "titulo": "SLU/PBH: orientações e endereços das URPVs",
+  "consultado_em": "2026-12-08",
+  "regras": {
+    "urpv": {
+      "incluir": ["colchao", "metal"],
+      "suspender": ["carcacas_eletrodomesticos"],
+      "justificativa": "A orientação pública da SLU inclui colchões e metais nas URPVs e direciona eletrodomésticos à logística reversa. A menção a carcaças no CSV não equivale à confirmação da aceitação atual. Verifique as condições da unidade."
+    }
+  }
+}
