@@ -7,7 +7,7 @@
 | Dados reais e conexão com a interface | Pipeline gera GeoJSON consumido por fetch em app.js; mesma coleção alimenta mapa/lista |
 | Aquisição e proveniência | Manifesto fontes.json, nomes originais, referência temporal, URLs e SHA-256; desconhecidos nulos |
 | Validação | Colunas, identificadores, quantidade de campos, POINT e limites do entorno de BH |
-| Classificação literal | materiais_literal; texto original preservado; sem inferência pelo equipamento |
+| Classificação | Texto original preservado; correspondência literal e regras oficiais rastreáveis em regras_materiais.json |
 | Busca avançada | Material múltiplo (qualquer/todos), texto de localização sem acentos, regional e tipo em interseção |
 | Localização | Endereço geocodificado selecionado pelo usuário, GPS ou marcação no mapa; raio, ordenação por distância e sugestão dos cinco pontos mais próximos quando não há resultados dentro do raio || Georreferenciamento | pyproj EPSG:31983 → EPSG:4326; ordem GeoJSON longitude, latitude |
 | Metadados descritivos | Identificador, nome, associação/cooperativa quando disponível, endereço, referência, bairro, regional, horário e material original |
@@ -76,9 +76,13 @@ A disponibilidade pública das fotografias não representa, por si só, autoriza
 
 ## Limitações de interpretação
 
-Colchões, por exemplo, não são acrescentados ao índice de um ponto que só mencione móveis. “Carcaças de eletrodomésticos” não é apresentado como aceitação irrestrita de eletrônicos. O texto de horários não gera selo de “aberto agora”. Busca sem resultado não comprova inexistência de serviço nem proibição. Dados e regras de aceitação precisam de conferência com a PBH.
+Colchões e metais são acrescentados às URPVs por orientação geral oficial da SLU, não por associação automática com móveis. A menção a carcaças de eletrodomésticos permanece no CSV original, mas a busca é suspensa para esse material nas URPVs até esclarecimento da SLU. As regras e sua proveniência são registradas em evidencias_materiais; nenhuma aceitação individual é garantida. O texto de horários não gera selo de “aberto agora”. Busca sem resultado não comprova inexistência de serviço nem proibição. Dados e regras de aceitação precisam de conferência com a PBH.
 
 ## Fontes técnicas
+
+- https://prefeitura.pbh.gov.br/slu/informacoes/servicos/urpvs-enderecos
+- https://prefeitura.pbh.gov.br/bhgeo/acesso-aos-dados
+- https://dados.pbh.gov.br/
 
 - https://dados.pbh.gov.br/dataset/ponto-verde
 - https://dados.pbh.gov.br/dataset/unidadade-de-recebimento-de-pequenos-volumes-urpv

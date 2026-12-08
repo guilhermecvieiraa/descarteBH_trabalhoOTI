@@ -8,7 +8,7 @@
   "crs_origem": "EPSG:31983",
   "crs_saida": "EPSG:4326",
   "ordem_coordenadas": "longitude, latitude",
-  "processado_em_utc": "2026-11-17T17:10:46+00:00",
+  "processado_em_utc": "2026-12-08T21:58:26+00:00",
   "quantidade_total": 94,
   "fontes": [
     {
@@ -16,12 +16,14 @@
       "arquivo": "20261103_ponto_verde.csv",
       "nome": "Ponto Verde",
       "url": "https://dados.pbh.gov.br/dataset/ponto-verde",
-      "recurso_url": null,
+      "recurso_url": "https://ckan.pbh.gov.br/dataset/8790af8b-ed9d-4937-b375-705cbbd90cfc/resource/714bd3fe-605b-4787-adac-52918cb2c1fb/download/20261103_ponto_verde.csv",
       "data_referencia": "2026-11-03",
-      "baixado_em": null,
-      "licenca": "Consultar licença no recurso oficial",
-      "nota": "Download local disponibilizado pelo usuário; data de referência extraída do nome original. URL específica do recurso e data do download não informadas.",
+      "baixado_em": "2026-12-08T21:57:51+00:00",
+      "licenca": "Creative Commons Attribution",
+      "nota": "CSV selecionado pelo catálogo CKAN; data de referência extraída do nome original.",
+      "caminho": "20261103_ponto_verde.csv",
       "sha256": "8536a4d1b5fd9e9043ee1524063ad4556e557a6b17631b075c600150e1c1b9ae",
+      "recurso_id": "714bd3fe-605b-4787-adac-52918cb2c1fb",
       "cabecalhos": [
         "ID_LEV",
         "NOME_LEV",
@@ -52,12 +54,14 @@
       "arquivo": "20261103_unidade_recebimento_pequenos_volumes.csv",
       "nome": "Unidades de Recebimento de Pequenos Volumes",
       "url": "https://dados.pbh.gov.br/dataset/unidadade-de-recebimento-de-pequenos-volumes-urpv",
-      "recurso_url": null,
+      "recurso_url": "https://ckan.pbh.gov.br/dataset/7068064c-df6d-411d-b2ad-44ad90a22b31/resource/a0c51cdf-2388-4bd0-b37f-62a51ca6b099/download/20261103_unidade_recebimento_pequenos_volumes.csv",
       "data_referencia": "2026-11-03",
-      "baixado_em": null,
-      "licenca": "Consultar licença no recurso oficial",
-      "nota": "Download local disponibilizado pelo usuário; data de referência extraída do nome original. URL específica do recurso e data do download não informadas.",
+      "baixado_em": "2026-12-08T21:57:51+00:00",
+      "licenca": "Creative Commons Attribution",
+      "nota": "CSV selecionado pelo catálogo CKAN; data de referência extraída do nome original.",
+      "caminho": "20261103_unidade_recebimento_pequenos_volumes.csv",
       "sha256": "a0c2683b13c63eb7e1ff37c8c24926804bf1502426391ae0402e96dbd83fa576",
+      "recurso_id": "a0c51cdf-2388-4bd0-b37f-62a51ca6b099",
       "cabecalhos": [
         "ID_URPV",
         "NOME_URPV",
@@ -89,11 +93,11 @@
       "arquivo": "20261103_galpao_reciclagem.csv",
       "nome": "Galpão de Reciclagem",
       "url": "https://dados.pbh.gov.br/dataset/galpao-reciclagem",
-      "recurso_url": null,
+      "recurso_url": "https://ckan.pbh.gov.br/dataset/f104e106-854a-4eb3-b103-51034cb55857/resource/97e3ab0a-2606-4f3e-9358-058bd13f4b33/download/20261103_galpao_reciclagem.csv",
       "data_referencia": "2026-11-03",
-      "baixado_em": null,
-      "licenca": "Consultar licença no recurso oficial",
-      "nota": "Arquivo CSV disponibilizado pelo usuário; data de referência extraída do nome original. URL específica do recurso e data do download não informadas.",
+      "baixado_em": "2026-12-08T21:57:51+00:00",
+      "licenca": "Creative Commons Attribution",
+      "nota": "CSV selecionado pelo catálogo CKAN; data de referência extraída do nome original.",
       "mapeamento": {
         "id": "ID_GALPAO_RECICLAGEM",
         "nome": "NOME_GALPAO_RECICLAGEM",
@@ -106,7 +110,9 @@
         "bairro": "NOME_BAIRRO_POPULAR",
         "geometria": "GEOMETRIA"
       },
+      "caminho": "20261103_galpao_reciclagem.csv",
       "sha256": "92abb874c1ef3e2f6262d8165e98e97cb5badd7e13b5f5796ecb00f6b1dcf314",
+      "recurso_id": "97e3ab0a-2606-4f3e-9358-058bd13f4b33",
       "cabecalhos": [
         "ID_GALPAO_RECICLAGEM",
         "NOME_GALPAO_RECICLAGEM",
@@ -145,7 +151,7 @@
     {
       "id": "metal",
       "nome": "Metal",
-      "quantidade": 59
+      "quantidade": 94
     },
     {
       "id": "vidro",
@@ -180,7 +186,7 @@
     {
       "id": "colchao",
       "nome": "Colchões",
-      "quantidade": 0
+      "quantidade": 35
     },
     {
       "id": "madeira",
@@ -200,10 +206,10 @@
     {
       "id": "carcacas_eletrodomesticos",
       "nome": "Carcaças de eletrodomésticos",
-      "quantidade": 35
+      "quantidade": 0
     }
   ],
-  "criterio_indexacao": "Correspondência literal normalizada, sem inferir materiais pelo tipo de equipamento.",
+  "criterio_indexacao": "Correspondência literal normalizada e regras oficiais documentadas em evidencias_materiais, sem inferências sem fonte.",
   "campos": {
     "id": "Identificador prefixado pela fonte de origem",
     "tipo": "Tipo identificado pelo esquema do registro, separado da origem",
@@ -214,7 +220,8 @@
     "regional": "Regional informada",
     "referencia": "Referência de localização original",
     "material_original": "Descrição preservada dos materiais",
-    "materiais_indexados": "Vocabulário literal para recuperação",
+    "materiais_indexados": "Vocabulário para recuperação, com regras oficiais quando aplicáveis",
+    "evidencias_materiais": "Proveniência das inclusões e suspensões decorrentes de orientação oficial",
     "horario_original": "Horário preservado, sem inferência de aberto agora",
     "origens": "Fonte, URL, arquivo, linha, referência temporal e SHA-256"
   },

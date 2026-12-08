@@ -34,3 +34,12 @@
 
 - Os detalhes dos Galpões exibem uma foto própria da fachada da Asmare, enviada pela equipe do projeto, com crédito e aviso de que é uma referência visual e não representa todos os galpões nem necessariamente a aparência atual da unidade.
 - A imagem é servida localmente por `dist/imagens/galpao-asmare-equipe.jpeg`; as suítes automatizadas não foram repetidas após esta alteração visual.
+
+## Engenharia de dados 2.0 (08/12/2026)
+
+- Base local de referência 03/11/2026: 94 pontos (51 Pontos Verdes, 35 URPVs e 8 galpões), sem rejeições. Nenhum registro foi inventado.
+- Regra oficial documentada: colchões 0 → 35; metais 59 → 94; carcaças de eletrodomésticos 35 → 0 no índice enquanto a aceitação específica não for esclarecida. Texto original preservado.
+- A sincronização CKAN valida os três recursos, preserva arquivos anteriores, rejeita regressões e variações superiores a 30%, e registra a última consulta concluída. Testes usam catálogo e downloads simulados, com os CSVs reais de referência. A consulta e o download reais via CKAN em 08/12/2026 também passaram: os três recursos de referência 03/11/2026 tiveram os mesmos hashes dos CSVs locais. O manifesto agora registra IDs, URLs, licença declarada e datas de download.
+- WFS: GetCapabilities real retornou 355 camadas. DescribeFeatureType e GetFeature (uma feição) retornaram XML válido para ide_bhgeo:PONTO_VERDE, ide_bhgeo:URPV e ide_bhgeo:GALPAO_RECICLAGEM. ide_bhgeo:REGIONAL também está anunciada. O mapeamento completo WFS ainda não foi integrado ao pipeline; a aquisição automática usa CKAN.
+- A publicação agendada foi configurada, mas ainda não executada em GitHub Actions.
+- As 17 verificações Python e 12 verificações Node passaram localmente. 13 testes de interface Chromium passaram no macOS.

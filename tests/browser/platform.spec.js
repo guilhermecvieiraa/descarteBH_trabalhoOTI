@@ -26,7 +26,7 @@ test('dados reais, filtros combinados, detalhes, mapa e metadados',async({page})
   await expect(page.locator('.point-card')).toHaveCount(12);
   await page.getByRole('button',{name:'Dados e transparência',exact:true}).click();
   await expect(page.locator('#metadata-content')).toContainText('EPSG:31983');
-  await expect(page.locator('#metadata-content')).toContainText('Não informada');
+  await expect(page.locator('#metadata-content')).toContainText('Creative Commons Attribution');
   expect(errors).toEqual([]);
 });
 
@@ -86,17 +86,23 @@ test('captura da plataforma',async({page})=>{
   await page.waitForTimeout(1800);await page.screenshot({path:'test-results/desktop.png',fullPage:false});
 });
 
-test('material sem pontos mostra mensagem explicativa', async ({page}) => {
+test('colchões retornam URPVs com regra oficial e carcaças sem pontos têm mensagem', async ({page}) => {
   await page.goto('/');
 
   await page.locator('#materials-more').click();
   await page.locator('[data-material="colchao"]').click();
 
-  await expect(page.locator('#result-count'))
-    .toHaveText('0 pontos encontrados');
+  await expect(page.locator('#result-count')).toHaveText('35 pontos encontrados');
+  await expect(page.locator('.point-card .badge.urpv')).toHaveCount(12);
+  await page.locator('[data-detail]').first().click();
+  await expect(page.locator('#detail-content')).toContainText('orientação geral da SLU');
+  await page.locator('#detail-dialog .close-dialog').click();
+  await page.locator('[data-material="colchao"]').click();
+  await page.locator('[data-material="carcacas_eletrodomesticos"]').click();
+  await expect(page.locator('#result-count')).toHaveText('0 pontos encontrados');
 
   await expect(page.locator('#empty-description'))
-    .toContainText('Colchões');
+    .toContainText('Carcaças de eletrodomésticos');
 });
 
 

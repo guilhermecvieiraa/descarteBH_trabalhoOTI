@@ -48,7 +48,7 @@ function renderMaterials() {
   const matching = metadata.materiais.filter(m => normalize(m.nome).includes(query));
   const showAll = expandedMaterials || Boolean(query);
   const shown = showAll ? matching : matching.filter((m, index) => index < PREVIEW_MATERIALS || state.materials.includes(m.id));
-  $('#materials').innerHTML = shown.map(m => `<button type="button" class="material ${m.nome.length > 21 ? 'long' : ''} ${m.quantidade ? '' : 'unavailable'}" data-material="${esc(m.id)}" aria-pressed="${state.materials.includes(m.id)}" title="${m.quantidade} pontos mencionam ${esc(m.nome)}"><span class="material-icon" aria-hidden="true">${icons[m.id] || '♧'}</span><span>${esc(m.nome)}</span><small>${m.quantidade}</small></button>`).join('') || '<p class="helper">Material não encontrado no vocabulário.</p>';
+  $('#materials').innerHTML = shown.map(m => `<button type="button" class="material ${m.nome.length > 21 ? 'long' : ''} ${m.quantidade ? '' : 'unavailable'}" data-material="${esc(m.id)}" aria-pressed="${state.materials.includes(m.id)}" title="${m.quantidade} pontos indexados para ${esc(m.nome)}"><span class="material-icon" aria-hidden="true">${icons[m.id] || '♧'}</span><span>${esc(m.nome)}</span><small>${m.quantidade}</small></button>`).join('') || '<p class="helper">Material não encontrado no vocabulário.</p>';
   const toggle = $('#materials-more');
   toggle.hidden = Boolean(query) || matching.length <= PREVIEW_MATERIALS;
   toggle.textContent = expandedMaterials ? 'Ver menos materiais' : 'Ver todos os materiais';
@@ -235,8 +235,9 @@ function showDetails(f) {
       ${detailRow('Associação / cooperativa', p.associacao_cooperativa)}
       ${detailRow('Horário informado pela fonte', p.horario_original)}
     </dl>
-    <h3 class="detail-subhead">Materiais mencionados na fonte</h3>
+    <h3 class="detail-subhead">Materiais informados ou previstos em orientação oficial</h3>
     <div class="tags">${materials || '<span class="tag">Sem materiais indexados</span>'}</div>
+    ${Object.entries(p.evidencias_materiais || {}).map(([id, e]) => `<p class="detail-caution">${esc(materialName(id))}: ${e.acao === 'suplementado' ? 'orientação geral da SLU' : 'retirado do filtro até confirmação da SLU'}. <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">Fonte oficial ↗</a></p>`).join('')}
     <div class="detail-actions"><a class="primary-link" href="${routeUrl(f)}" target="_blank" rel="noopener noreferrer">Como chegar ↗</a><button type="button" class="outline" id="detail-map">Ver no mapa ⌖</button></div>
     <p class="detail-caution">Consulte as condições de recebimento com a PBH antes de sair. O horário informado não é atualizado em tempo real.</p>
     <div id="detail-reference"></div>
@@ -393,6 +394,12 @@ async function main() {
     $('#total-sources').textContent=metadata.fontes.length;
     const dates=[...new Set(metadata.fontes.map(s=>fmtDate(s.data_referencia)))];
     $('#reference-date').textContent=`PBH · referência ${dates.join(' / ')}`;
+    // Uma verificação bem-sucedida não equivale a dados produzidos naquele dia.
+    readJson('dados/status_atualizacao.json').then(status => {
+      if (status.ultima_verificacao_utc && metadata.fontes.every(s => status.fontes?.[s.slug] === s.data_referencia && status.hashes?.[s.slug] === s.sha256)) {
+        $('#reference-date').textContent += ` · verificado em ${fmtDate(status.ultima_verificacao_utc)}`;
+      }
+    }).catch(() => {});
     const regions=[...new Set(features.map(f=>f.properties.regional).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
     regions.forEach(r=>$('#region').add(new Option(r,r)));
     [...new Set(features.map(f=>f.properties.tipo))].sort().forEach(k=>$('#kind').add(new Option(TYPES[k]||k,k)));

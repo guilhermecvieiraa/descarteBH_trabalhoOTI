@@ -1,40 +1,112 @@
-name: Publicar no GitHub Pages
+name: Validar, sincronizar e publicar Descarte BH
 
 on:
   push:
     branches: [main]
     paths:
       - "dist/**"
+      - "dados_brutos/**"
+      - "fontes.json"
+      - "regras_materiais.json"
+      - "pipeline.py"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
       - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "17 11 * * *" # 08h17 em Brasília (UTC-3); sujeito à fila do GitHub.
   workflow_dispatch:
+    inputs:
+      modo:
+        description: "Publicar base validada, sincronizar CKAN ou diagnosticar sem publicar"
+        type: choice
+        options:
+          - publicar
+          - sincronizar
+          - diagnosticar-ckan
+          - diagnosticar-wfs
+        default: publicar
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  preparar:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: read
     steps:
-      - name: Obter arquivos do repositório
-        uses: actions/checkout@v6
-
-      - name: Configurar GitHub Pages
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements.txt
+      - name: Testes unitários
+        run: |
+          python -m unittest discover -s tests -p "test_*.py"
+          npm test
+          node --check dist/app.js
+      - name: Diagnóstico CKAN sem alteração
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'diagnosticar-ckan'
+        run: python scripts/atualizar_fontes.py --diagnostico
+      - name: Diagnóstico WFS sem alteração
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'diagnosticar-wfs'
+        run: python scripts/atualizar_fontes.py --wfs
+      - name: Sincronizar fontes em lote
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.modo == 'sincronizar')
+        run: python scripts/atualizar_fontes.py
+      - name: Validar a versão a publicar
+        if: github.event_name != 'workflow_dispatch' || inputs.modo == 'publicar' || inputs.modo == 'sincronizar'
+        run: python scripts/validar_publicacao.py
+      - name: Versionar atualização validada
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.modo == 'sincronizar')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- fontes.json dados_brutos historico dist/dados
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): sincronizar dados oficiais da PBH"
+            git push origin HEAD:main
+          fi
+      - name: Verificar se a versão continua sendo a ponta de main
+        if: github.event_name != 'workflow_dispatch' || inputs.modo == 'publicar' || inputs.modo == 'sincronizar'
+        run: |
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+      - name: Configurar Pages
+        if: github.event_name != 'workflow_dispatch' || inputs.modo == 'publicar' || inputs.modo == 'sincronizar'
         uses: actions/configure-pages@v5
-
-      - name: Enviar site estático já preparado
+      - name: Enviar versão validada
+        if: github.event_name != 'workflow_dispatch' || inputs.modo == 'publicar' || inputs.modo == 'sincronizar'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.modo == 'publicar' || inputs.modo == 'sincronizar')
+    needs: preparar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
